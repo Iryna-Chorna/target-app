@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Task Manager</h1>
+
+    <form id="new-task-form">
+      <input id="new-task-title" data-testid="new-task-title" type="text"
+             placeholder="What needs to be done?" autocomplete="off">
+      <button id="add-task" data-testid="add-task" type="submit">Add</button>
+    </form>
+    <p id="error-message" data-testid="error-message" class="error" hidden></p>
+
+    <ul id="task-list" data-testid="task-list"></ul>
+    <p id="empty-message" data-testid="empty-message" hidden>No tasks yet.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
