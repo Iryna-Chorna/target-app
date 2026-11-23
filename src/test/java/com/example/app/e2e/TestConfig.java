@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.Properties;
 
-/** Reads E2E settings from local.properties on the test classpath. */
 public final class TestConfig {
 
     private static final String FILE = "local.properties";
@@ -40,6 +39,7 @@ public final class TestConfig {
     }
 
     public static boolean headless() {
-        return Boolean.parseBoolean(PROPS.getProperty("browser.headless", "true"));
+        String headless = PROPS.getProperty("browser.headless", "true");
+        return Boolean.parseBoolean(headless);
     }
 }

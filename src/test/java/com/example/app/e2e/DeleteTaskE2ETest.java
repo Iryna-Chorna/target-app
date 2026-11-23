@@ -1,0 +1,23 @@
+package com.example.app.e2e;
+
+import com.example.app.e2e.pages.TaskListPage;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class DeleteTaskE2ETest extends BaseE2ETest {
+
+    @Test
+    @DisplayName("F-04: clicking Delete removes the task from the list")
+    void removesTask() {
+        String deletedTitle = "Buy milk";
+        String keptTitle = "Walk the dog";
+        TaskApi.createTask(deletedTitle);
+        TaskApi.createTask(keptTitle);
+
+        new TaskListPage()
+                .open()
+                .deleteTask(deletedTitle)
+                .shouldNotHaveTask(deletedTitle)
+                .shouldHaveTasks(keptTitle);
+    }
+}
