@@ -23,7 +23,7 @@ description: Create or extend Selenide E2E tests for target-app (Task Manager) f
 1. Read `FEATURES.md`, section 1.1 "Test check-list". Pick the case; its feature ID (F-01..F-05) goes in the `@DisplayName`.
 2. Look for an existing page method, locator or `TaskApi` helper before adding one.
 3. Write the test, then compile: `mvn -q test-compile`.
-4. Update the matching bullet in the **Auto-test** column of the check-list (same order as the Test Cases bullets), replacing "To be implemented" with the test as `` `ClassName.methodName` ``. Edit only the check-list table rows (the ones starting `| F-0x Feature name |`), never the Features table above it.
+4. Update the **Auto-test** cell of the matching test-case row in the check-list (an HTML table, one `<tr>` per test case; the Feature cell uses `rowspan`), replacing "To be implemented" with `<code>ClassName.methodName</code>`. The **Type** column is E2E or API. Edit only the check-list table, never the Features table above it.
 5. Run the tests if the environment allows (`mvn test -Pe2e`). If local sockets are blocked (sandbox), say clearly that the tests compiled but were not run.
 6. Commit only when asked. Do not commit on `master`; use a branch. Write a short explanatory message.
 
@@ -58,4 +58,4 @@ description: Create or extend Selenide E2E tests for target-app (Task Manager) f
 - Selenide 7: `cssValue(..)` returns `WebElementCondition`, not `Condition`.
 - The list item text includes the "Delete" button label, so compare titles through `TASK_TITLE_LOCATOR`, not the whole row.
 - The Bash tool may reject multi-line scripts that create several files; use the Write/Edit tools for file changes.
-- Do not rewrite `FEATURES.md` with a script that matches rows by `startswith('| F-01 ')`: it also matches the Features table.
+- Do not rewrite `FEATURES.md` with a script that matches rows by `startswith('| F-01 ')`: it matches the Features table, not the check-list.

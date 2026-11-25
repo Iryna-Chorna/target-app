@@ -14,13 +14,32 @@ Version: v1.0-clean (baseline, before any planted bugs)
 
 ### 1.1 Test check-list
 
-| Feature | Test Cases | Auto-test |
-|---------|------------|-----------|
-| F-01 View task list | <ul><li>Page shows all existing tasks</li><li>Page shows "No tasks yet." when the list is empty</li><li>GET /api/tasks returns an array of tasks</li></ul> | <ul><li>`TaskListE2ETest.showsAllExistingTasks`</li><li>`TaskListE2ETest.showsEmptyMessageWhenNoTasks`</li><li>`TaskApiTest.createThenListReturnsTask` (checks the list contains the created task)</li></ul> |
-| F-02 Create task | <ul><li>Valid title: task appears in the list, unchecked (E2E)</li><li>Valid title: POST returns 201 with the task, done = false (API)</li><li>Input field is cleared after a successful add (E2E)</li><li>Blank or whitespace-only title: UI shows "Please enter a task title." and sends no request (E2E)</li><li>Blank or missing title: POST returns 400 (API)</li><li>Failed create request: UI shows "Could not add task." (E2E, needs a fault to trigger)</li></ul> | <ul><li>`CreateTaskE2ETest.addsUncheckedTask`</li><li>`TaskApiTest.createThenListReturnsTask`</li><li>`CreateTaskE2ETest.clearsInputAfterAdd`</li><li>`CreateTaskE2ETest.rejectsBlankTitle`</li><li>`TaskApiTest.createWithBlankTitleReturnsBadRequest` (blank title only; missing title: To be implemented)</li><li>`CreateTaskE2ETest.showsErrorWhenCreateFails` (fault simulated by stubbing `fetch` in the page)</li></ul> |
-| F-03 Toggle task done | <ul><li>Tick checkbox: title shown with strikethrough (E2E)</li><li>Untick a done task: strikethrough removed (E2E)</li><li>PATCH with done = true / false returns 200 with the updated task (API)</li><li>PATCH with an unknown ID returns 404 (API)</li></ul> | <ul><li>`ToggleTaskE2ETest.marksTaskDone`</li><li>`ToggleTaskE2ETest.marksTaskNotDone`</li><li>`TaskApiTest.patchMarksTaskDone` (done = true only; done = false: To be implemented), `TaskServiceTest.updateDoneChangesStatus` (unit)</li><li>`TaskApiTest.patchUnknownTaskReturnsNotFound`, `TaskServiceTest.updateDoneThrowsForUnknownId` (unit)</li></ul> |
-| F-04 Delete task | <ul><li>Click Delete: task is removed from the list (E2E)</li><li>DELETE returns 204 with no body (API)</li><li>DELETE with an unknown ID returns 404 (API)</li></ul> | <ul><li>`DeleteTaskE2ETest.removesTask`</li><li>To be implemented</li><li>`TaskApiTest.deleteUnknownTaskReturnsNotFound`</li></ul> |
-| F-05 Health check | <ul><li>GET /api/health returns 200 with {"status":"UP"}</li></ul> | <ul><li>`HealthControllerTest.healthReturnsUp`</li></ul> |
+<table>
+<thead>
+<tr><th>Feature</th><th>Test Case</th><th>Type</th><th>Auto-test</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="3">F-01 View task list</td><td>Page shows all existing tasks</td><td>E2E</td><td><code>TaskListE2ETest.showsAllExistingTasks</code></td></tr>
+<tr><td>Page shows "No tasks yet." when the list is empty</td><td>E2E</td><td><code>TaskListE2ETest.showsEmptyMessageWhenNoTasks</code></td></tr>
+<tr><td>GET /api/tasks returns an array of tasks</td><td>API</td><td><code>TaskApiTest.createThenListReturnsTask</code> (checks the list contains the created task)</td></tr>
+<tr><td rowspan="7">F-02 Create task</td><td>Valid title: task appears in the list, unchecked</td><td>E2E</td><td><code>CreateTaskE2ETest.addsUncheckedTask</code></td></tr>
+<tr><td>Valid title: POST returns 201 with the task, done = false</td><td>API</td><td><code>TaskApiTest.createThenListReturnsTask</code>, <code>TaskServiceTest.createStoresNewTaskAsNotDone</code> (unit)</td></tr>
+<tr><td>Input field is cleared after a successful add</td><td>E2E</td><td><code>CreateTaskE2ETest.clearsInputAfterAdd</code></td></tr>
+<tr><td>Blank or whitespace-only title: UI shows "Please enter a task title." and sends no request</td><td>E2E</td><td><code>CreateTaskE2ETest.rejectsBlankTitle</code></td></tr>
+<tr><td>Blank title: POST returns 400</td><td>API</td><td><code>TaskApiTest.createWithBlankTitleReturnsBadRequest</code></td></tr>
+<tr><td>Missing title: POST returns 400</td><td>API</td><td>To be implemented</td></tr>
+<tr><td>Failed create request: UI shows "Could not add task."</td><td>E2E</td><td><code>CreateTaskE2ETest.showsErrorWhenCreateFails</code> (fault simulated by stubbing <code>fetch</code> in the page)</td></tr>
+<tr><td rowspan="5">F-03 Toggle task done</td><td>Tick checkbox: title shown with strikethrough</td><td>E2E</td><td><code>ToggleTaskE2ETest.marksTaskDone</code></td></tr>
+<tr><td>Untick a done task: strikethrough removed</td><td>E2E</td><td><code>ToggleTaskE2ETest.marksTaskNotDone</code></td></tr>
+<tr><td>PATCH with done = true returns 200 with the updated task</td><td>API</td><td><code>TaskApiTest.patchMarksTaskDone</code>, <code>TaskServiceTest.updateDoneChangesStatus</code> (unit)</td></tr>
+<tr><td>PATCH with done = false returns 200 with the updated task</td><td>API</td><td>To be implemented</td></tr>
+<tr><td>PATCH with an unknown ID returns 404</td><td>API</td><td><code>TaskApiTest.patchUnknownTaskReturnsNotFound</code>, <code>TaskServiceTest.updateDoneThrowsForUnknownId</code> (unit)</td></tr>
+<tr><td rowspan="3">F-04 Delete task</td><td>Click Delete: task is removed from the list</td><td>E2E</td><td><code>DeleteTaskE2ETest.removesTask</code></td></tr>
+<tr><td>DELETE returns 204 with no body</td><td>API</td><td>To be implemented</td></tr>
+<tr><td>DELETE with an unknown ID returns 404</td><td>API</td><td><code>TaskApiTest.deleteUnknownTaskReturnsNotFound</code></td></tr>
+<tr><td>F-05 Health check</td><td>GET /api/health returns 200 with {"status":"UP"}</td><td>API</td><td><code>HealthControllerTest.healthReturnsUp</code></td></tr>
+</tbody>
+</table>
 
 ## 2. Business rules
 
