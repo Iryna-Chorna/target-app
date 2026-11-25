@@ -27,15 +27,15 @@ Version: v1.0-clean (baseline, before any planted bugs)
 <tr><td>Input field is cleared after a successful add</td><td>E2E</td><td><code>CreateTaskE2ETest.clearsInputAfterAdd</code></td></tr>
 <tr><td>Blank or whitespace-only title: UI shows "Please enter a task title." and sends no request</td><td>E2E</td><td><code>CreateTaskE2ETest.rejectsBlankTitle</code></td></tr>
 <tr><td>Blank title: POST returns 400</td><td>API</td><td><code>TaskApiTest.createWithBlankTitleReturnsBadRequest</code></td></tr>
-<tr><td>Missing title: POST returns 400</td><td>API</td><td>To be implemented</td></tr>
+<tr><td>Missing title: POST returns 400</td><td>API</td><td><code>TaskApiTest.createWithMissingTitleReturnsBadRequest</code></td></tr>
 <tr><td>Failed create request: UI shows "Could not add task."</td><td>E2E</td><td><code>CreateTaskE2ETest.showsErrorWhenCreateFails</code> (fault simulated by stubbing <code>fetch</code> in the page)</td></tr>
 <tr><td rowspan="5">F-03 Toggle task done</td><td>Tick checkbox: title shown with strikethrough</td><td>E2E</td><td><code>ToggleTaskE2ETest.marksTaskDone</code></td></tr>
 <tr><td>Untick a done task: strikethrough removed</td><td>E2E</td><td><code>ToggleTaskE2ETest.marksTaskNotDone</code></td></tr>
 <tr><td>PATCH with done = true returns 200 with the updated task</td><td>API</td><td><code>TaskApiTest.patchMarksTaskDone</code>, <code>TaskServiceTest.updateDoneChangesStatus</code> (unit)</td></tr>
-<tr><td>PATCH with done = false returns 200 with the updated task</td><td>API</td><td>To be implemented</td></tr>
+<tr><td>PATCH with done = false returns 200 with the updated task</td><td>API</td><td><code>TaskApiTest.patchMarksTaskNotDone</code></td></tr>
 <tr><td>PATCH with an unknown ID returns 404</td><td>API</td><td><code>TaskApiTest.patchUnknownTaskReturnsNotFound</code>, <code>TaskServiceTest.updateDoneThrowsForUnknownId</code> (unit)</td></tr>
 <tr><td rowspan="3">F-04 Delete task</td><td>Click Delete: task is removed from the list</td><td>E2E</td><td><code>DeleteTaskE2ETest.removesTask</code></td></tr>
-<tr><td>DELETE returns 204 with no body</td><td>API</td><td>To be implemented</td></tr>
+<tr><td>DELETE returns 204 with no body</td><td>API</td><td><code>TaskApiTest.deleteTaskReturnsNoContent</code></td></tr>
 <tr><td>DELETE with an unknown ID returns 404</td><td>API</td><td><code>TaskApiTest.deleteUnknownTaskReturnsNotFound</code></td></tr>
 <tr><td>F-05 Health check</td><td>GET /api/health returns 200 with {"status":"UP"}</td><td>API</td><td><code>HealthControllerTest.healthReturnsUp</code></td></tr>
 </tbody>
