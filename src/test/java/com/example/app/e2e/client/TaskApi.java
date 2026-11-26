@@ -1,7 +1,8 @@
-package com.example.app.e2e;
+package com.example.app.e2e.client;
 
 import static io.restassured.RestAssured.given;
 
+import com.example.app.e2e.config.TestConfig;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;

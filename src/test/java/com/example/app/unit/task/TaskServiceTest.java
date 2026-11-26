@@ -1,4 +1,4 @@
-package com.example.app.task;
+package com.example.app.unit.task;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -6,6 +6,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.example.app.task.Task;
+import com.example.app.task.TaskNotFoundException;
+import com.example.app.task.TaskRepository;
+import com.example.app.task.TaskService;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 

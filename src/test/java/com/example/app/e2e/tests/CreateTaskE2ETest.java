@@ -1,5 +1,6 @@
-package com.example.app.e2e;
+package com.example.app.e2e.tests;
 
+import com.example.app.e2e.base.BaseE2ETest;
 import com.example.app.e2e.pages.TaskListPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

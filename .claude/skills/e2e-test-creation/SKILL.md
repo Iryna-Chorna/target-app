@@ -9,11 +9,11 @@ description: Create or extend Selenide E2E tests for target-app (Task Manager) f
 
 - Selenide (latest stable), JUnit 5, RestAssured (latest stable) for test data. Maven, Java 21, Spring Boot 3.3.x.
 - Everything lives in `src/test/java/com/example/app/e2e`:
-  - `TestConfig` reads `src/test/resources/local.properties` (`app.url`, `browser`, `browser.headless`). Never hard-code the URL.
-  - `BaseE2ETest` sets `Configuration.baseUrl/browser/headless` in `@BeforeAll`, calls `TaskApi.deleteAllTasks()` in `@BeforeEach` and `Selenide.closeWebDriver()` in `@AfterEach`.
-  - `TaskApi` prepares and cleans data through REST (`createTask`, `markTaskDone`, `deleteAllTasks`). Methods are static and stateless.
-  - `pages/TaskListPage` is the Page Object. Add new pages in `pages/`.
-  - One test class per feature: `<Feature>E2ETest extends BaseE2ETest` (`TaskListE2ETest`, `CreateTaskE2ETest`, ...).
+  - `e2e/config/TestConfig` reads `src/test/resources/local.properties` (`app.url`, `browser`, `browser.headless`). Never hard-code the URL.
+  - `e2e/base/BaseE2ETest` sets `Configuration.baseUrl/browser/headless` in `@BeforeAll`, calls `TaskApi.deleteAllTasks()` in `@BeforeEach` and `Selenide.closeWebDriver()` in `@AfterEach`.
+  - `e2e/client/TaskApi` prepares and cleans data through REST (`createTask`, `markTaskDone`, `deleteAllTasks`). Methods are static and stateless.
+  - `e2e/pages/TaskListPage` is the Page Object. Add new pages in `e2e/pages/`.
+  - One test class per feature, in `e2e/tests/`: `<Feature>E2ETest extends BaseE2ETest` (`TaskListE2ETest`, `CreateTaskE2ETest`, ...).
 - E2E tests are excluded from the default `mvn test` (surefire excludes `**/e2e/**`) and run with the `e2e` profile: `mvn test -Pe2e`, with the app running (`mvn spring-boot:run`).
 - Dependency versions: before adding or bumping Selenide or RestAssured, check Maven Central for the latest stable release (ignore RC/beta). RestAssured 6.x needs Groovy 5, so `pom.xml` overrides `rest-assured.version` and `groovy.version`. Keep these aligned.
 - Tests run sequentially. Parallel runs would race on the shared in-memory database and on `deleteAllTasks()`. Do not enable parallelism unless the user asks.

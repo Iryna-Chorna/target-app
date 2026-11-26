@@ -1,4 +1,4 @@
-package com.example.app.e2e;
+package com.example.app.e2e.config;
 
 import java.io.IOException;
 import java.io.InputStream;
