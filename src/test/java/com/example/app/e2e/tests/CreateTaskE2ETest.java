@@ -10,7 +10,7 @@ class CreateTaskE2ETest extends BaseE2ETest {
     @Test
     @DisplayName("F-02: valid title adds an unchecked task to the list")
     void addsUncheckedTask() {
-        String title = "Learn Selenide";
+        String title = uniqueTitle("Learn Selenide");
 
         new TaskListPage()
                 .open()
@@ -22,7 +22,7 @@ class CreateTaskE2ETest extends BaseE2ETest {
     @Test
     @DisplayName("F-02: input field is cleared after a successful add")
     void clearsInputAfterAdd() {
-        String title = "Learn Selenide";
+        String title = uniqueTitle("Learn Selenide");
 
         new TaskListPage()
                 .open()
@@ -38,17 +38,19 @@ class CreateTaskE2ETest extends BaseE2ETest {
                 .open()
                 .addTask("   ")
                 .shouldShowError("Please enter a task title.")
-                .shouldHaveNoTasks();
+                .shouldHaveNoBlankTasks();
     }
 
     @Test
     @DisplayName("F-02: failed create request shows \"Could not add task.\"")
     void showsErrorWhenCreateFails() {
+        String title = uniqueTitle("Learn Selenide");
+
         new TaskListPage()
                 .open()
                 .simulateCreateFailure()
-                .addTask("Learn Selenide")
+                .addTask(title)
                 .shouldShowError("Could not add task.")
-                .shouldHaveNoTasks();
+                .shouldNotHaveTask(title);
     }
 }

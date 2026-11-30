@@ -91,6 +91,18 @@
               <includes>
                 <include>**/e2e/**/*Test.java</include>
               </includes>
+              <properties>
+                <property>
+                  <name>configurationParameters</name>
+                  <value>
+                    junit.jupiter.execution.parallel.enabled=true
+                    junit.jupiter.execution.parallel.mode.default=concurrent
+                    junit.jupiter.execution.parallel.mode.classes.default=concurrent
+                    junit.jupiter.execution.parallel.config.strategy=fixed
+                    junit.jupiter.execution.parallel.config.fixed.parallelism=4
+                  </value>
+                </property>
+              </properties>
             </configuration>
           </plugin>
         </plugins>

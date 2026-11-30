@@ -11,7 +11,7 @@ class ToggleTaskE2ETest extends BaseE2ETest {
     @Test
     @DisplayName("F-03: ticking the checkbox shows the title with a strikethrough")
     void marksTaskDone() {
-        String title = "Buy milk";
+        String title = uniqueTitle("Buy milk");
         TaskApi.createTask(title);
 
         new TaskListPage()
@@ -24,7 +24,7 @@ class ToggleTaskE2ETest extends BaseE2ETest {
     @Test
     @DisplayName("F-03: unticking a done task removes the strikethrough")
     void marksTaskNotDone() {
-        String title = "Buy milk";
+        String title = uniqueTitle("Buy milk");
         long taskId = TaskApi.createTask(title);
         TaskApi.markTaskDone(taskId);
 

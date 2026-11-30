@@ -11,8 +11,8 @@ class DeleteTaskE2ETest extends BaseE2ETest {
     @Test
     @DisplayName("F-04: clicking Delete removes the task from the list")
     void removesTask() {
-        String deletedTitle = "Buy milk";
-        String keptTitle = "Walk the dog";
+        String deletedTitle = uniqueTitle("Buy milk");
+        String keptTitle = uniqueTitle("Walk the dog");
         TaskApi.createTask(deletedTitle);
         TaskApi.createTask(keptTitle);
 

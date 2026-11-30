@@ -92,7 +92,7 @@ These are not planted bugs. They are the current behavior of the clean app, and 
 - **Failed toggle or delete requests are not shown in the UI.** The page reloads the list either way.
 - **Delete has no confirmation step.**
 - **IDs are auto-generated numbers.** Tests should read IDs from responses rather than assume a value like 1.
-- **Data is shared across tests in one run** when they use the same Spring context. Tests should create the data they need and not depend on other tests' data.
+- **Data is shared across tests in one run** when they use the same Spring context. E2E tests run in parallel (4 threads) against one app, so each test uses uniquely titled data and deletes only its own tasks. The empty-state E2E test runs isolated (`@Isolated`) after the parallel tests.
 
 ## 6. Not in scope for v1.0
 

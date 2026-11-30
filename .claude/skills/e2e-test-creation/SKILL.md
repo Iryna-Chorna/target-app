@@ -10,13 +10,13 @@ description: Create or extend Selenide E2E tests for target-app (Task Manager) f
 - Selenide (latest stable), JUnit 5, RestAssured (latest stable) for test data. Maven, Java 21, Spring Boot 3.3.x.
 - Everything lives in `src/test/java/com/example/app/e2e`:
   - `e2e/config/TestConfig` reads `src/test/resources/local.properties` (`app.url`, `browser`, `browser.headless`). Never hard-code the URL.
-  - `e2e/base/BaseE2ETest` sets `Configuration.baseUrl/browser/headless` in `@BeforeAll`, calls `TaskApi.deleteAllTasks()` in `@BeforeEach` and `Selenide.closeWebDriver()` in `@AfterEach`.
-  - `e2e/client/TaskApi` prepares and cleans data through REST (`createTask`, `markTaskDone`, `deleteAllTasks`). Methods are static and stateless.
+  - `e2e/base/BaseE2ETest` sets `Configuration.baseUrl/browser/headless` in `@BeforeAll`, provides `uniqueTitle(base)` (records the title for the test), and in `@AfterEach` calls `TaskApi.deleteTasksByTitles(ownTitles)` and `Selenide.closeWebDriver()`.
+  - `e2e/client/TaskApi` prepares and cleans data through REST (`createTask`, `markTaskDone`, `deleteTasksByTitles`, `deleteAllTasks` for `@Isolated` classes only). Methods are static and stateless.
   - `e2e/pages/TaskListPage` is the Page Object. Add new pages in `e2e/pages/`.
   - One test class per feature, in `e2e/tests/`: `<Feature>E2ETest extends BaseE2ETest` (`TaskListE2ETest`, `CreateTaskE2ETest`, ...).
 - E2E tests are excluded from the default `mvn test` (surefire excludes `**/e2e/**`) and run with the `e2e` profile: `mvn test -Pe2e`, with the app running (`mvn spring-boot:run`).
 - Dependency versions: before adding or bumping Selenide or RestAssured, check Maven Central for the latest stable release (ignore RC/beta). RestAssured 6.x needs Groovy 5, so `pom.xml` overrides `rest-assured.version` and `groovy.version`. Keep these aligned.
-- Tests run sequentially. Parallel runs would race on the shared in-memory database and on `deleteAllTasks()`. Do not enable parallelism unless the user asks.
+- E2E tests run in parallel (4 threads, configured in the `e2e` profile of `pom.xml` through JUnit `configurationParameters`). All tests share one app and one in-memory database, so every test must be independent: unique titles from `uniqueTitle(..)`, assertions only on its own titles, and cleanup only of its own tasks. A test that needs the whole server to be empty (such as "No tasks yet.") is annotated `@Isolated` so it runs alone after the parallel tests.
 
 ## Workflow
 
@@ -30,7 +30,7 @@ description: Create or extend Selenide E2E tests for target-app (Task Manager) f
 ## Test conventions
 
 - Name: `@DisplayName("F-0X: <behaviour>")` plus a descriptive method name (`addsUncheckedTask`, `rejectsBlankTitle`).
-- Each test creates the data it needs (through `TaskApi`) and does not depend on other tests. The app is empty at the start of every test.
+- Each test creates the data it needs (through `TaskApi`, with titles from `uniqueTitle(..)`) and does not depend on other tests or on the order of execution. Never assert on the whole list unless the test is `@Isolated`.
 - Test body reads as one fluent Page Object chain: `new TaskListPage().open()....`.
 - A string literal used more than once in a test method goes into a local variable (`String title = "Buy milk";`). With several, use descriptive names (`deletedTitle`, `keptTitle`).
 - No nested calls where one call's result is an argument of another: use separate statements (`long taskId = TaskApi.createTask(title); TaskApi.markTaskDone(taskId);`). Fluent DSL matcher arguments (Selenide `exactText(..)`, `cssValue(..)`, `findBy(text(..))`) are allowed.
@@ -51,11 +51,11 @@ description: Create or extend Selenide E2E tests for target-app (Task Manager) f
 ## TaskApi conventions
 
 - RestAssured with a request spec built per call from `TestConfig.appUrl()`, JSON content type. Assert status codes on every call (201 create, 200 patch/list, 204 delete) so setup failures are loud.
-- Method names include the entity: `createTask`, `markTaskDone`, `deleteAllTasks`.
+- Method names include the entity: `createTask`, `markTaskDone`, `deleteTasksByTitles`. Cleanup must delete only the rows a test created, never the whole list. The exception is an `@Isolated` class that needs a known list state: it calls `deleteAllTasks()` in its own `@BeforeEach`.
 
 ## Pitfalls seen in this project
 
 - Selenide 7: `cssValue(..)` returns `WebElementCondition`, not `Condition`.
-- The list item text includes the "Delete" button label, so compare titles through `TASK_TITLE_LOCATOR`, not the whole row.
+- The list item text includes the "Delete" button label. Finding a row by title (`task(title)`, `findBy(text(title))`) works on the whole row because `text(..)` is a substring match. Exact title comparisons (`shouldHaveExactlyTasks`, `exactText(..)`) must go through `TASK_TITLE_LOCATOR`, not the whole row.
 - The Bash tool may reject multi-line scripts that create several files; use the Write/Edit tools for file changes.
 - Do not rewrite `FEATURES.md` with a script that matches rows by `startswith('| F-01 ')`: it matches the Features table, not the check-list.

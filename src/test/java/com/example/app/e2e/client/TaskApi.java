@@ -6,6 +6,7 @@ import com.example.app.e2e.config.TestConfig;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -32,6 +33,20 @@ public final class TaskApi {
                 .body(requestBody)
                 .patch(TASK_BY_ID, id)
                 .then().statusCode(200);
+    }
+
+    public static void deleteTasksByTitles(Collection<String> titles) {
+        List<Map<String, Object>> tasks = spec()
+                .get(TASKS)
+                .then().statusCode(200)
+                .extract().jsonPath().getList("$");
+        tasks.stream()
+                .filter(task -> {
+                    Object title = task.get("title");
+                    return titles.contains(title);
+                })
+                .map(task -> ((Number) task.get("id")).longValue())
+                .forEach(TaskApi::deleteTask);
     }
 
     public static void deleteAllTasks() {

@@ -13,6 +13,8 @@ import com.codeborne.selenide.CollectionCondition;
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
+import java.util.Arrays;
+
 public class TaskListPage {
 
     private static final String TASK_ITEM_LOCATOR = "[data-testid='task-item']";
@@ -79,7 +81,17 @@ public class TaskListPage {
     }
 
     public TaskListPage shouldHaveTasks(String... titles) {
+        Arrays.stream(titles).forEach(title -> task(title).shouldBe(exist));
+        return this;
+    }
+
+    public TaskListPage shouldHaveExactlyTasks(String... titles) {
         $$(TASK_TITLE_LOCATOR).shouldHave(CollectionCondition.exactTextsCaseSensitiveInAnyOrder(titles));
+        return this;
+    }
+
+    public TaskListPage shouldHaveNoBlankTasks() {
+        $$(TASK_TITLE_LOCATOR).filterBy(Condition.empty).shouldHave(CollectionCondition.size(0));
         return this;
     }
 
