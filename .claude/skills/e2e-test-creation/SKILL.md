@@ -8,6 +8,7 @@ description: Create or extend Selenide E2E tests for target-app (Task Manager) f
 ## Stack and layout
 
 - Selenide (latest stable), JUnit 5, RestAssured (latest stable) for test data. Maven, Java 21, Spring Boot 3.3.x.
+- Report Portal: `agent-java-junit5` is registered for all tests through JUnit extension autodetection (`junit-platform.properties` + `META-INF/services`). Settings are in `src/test/resources/reportportal.properties`. `BaseE2ETest` adds `ReportPortalSelenideEventListener` in `@BeforeEach`, because `SelenideLogger` listeners are per thread. See the `run-tests` skill for how to enable reporting.
 - Everything lives in `src/test/java/com/example/app/e2e`:
   - `e2e/config/TestConfig` reads `src/test/resources/local.properties` (`app.url`, `browser`, `browser.headless`). Never hard-code the URL.
   - `e2e/base/BaseE2ETest` sets `Configuration.baseUrl/browser/headless` in `@BeforeAll`, provides `uniqueTitle(base)` (records the title for the test), and in `@AfterEach` calls `TaskApi.deleteTasksByTitles(ownTitles)` and `Selenide.closeWebDriver()`.

@@ -57,6 +57,18 @@
       <version>7.19.1</version>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>com.epam.reportportal</groupId>
+      <artifactId>agent-java-junit5</artifactId>
+      <version>5.5.8</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.epam.reportportal</groupId>
+      <artifactId>logger-java-selenide</artifactId>
+      <version>5.4.0</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -91,6 +103,9 @@
               <includes>
                 <include>**/e2e/**/*Test.java</include>
               </includes>
+              <systemPropertyVariables>
+                <rp.launch>target-app-e2e</rp.launch>
+              </systemPropertyVariables>
               <properties>
                 <property>
                   <name>configurationParameters</name>
@@ -103,6 +118,27 @@
                   </value>
                 </property>
               </properties>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>reportportal</id>
+      <activation>
+        <property>
+          <name>env.RP_API_KEY</name>
+        </property>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <systemPropertyVariables>
+                <rp.enable>true</rp.enable>
+              </systemPropertyVariables>
             </configuration>
           </plugin>
         </plugins>

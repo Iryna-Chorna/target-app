@@ -20,6 +20,12 @@ The E2E tests need the app running at `app.url` from `src/test/resources/local.p
 3. Run `mvn test -Pe2e`. This profile runs only the E2E tests, in parallel with 4 threads.
 4. If you started the app, stop it after the tests finish. If it was already running, leave it running.
 
+## Report Portal
+
+- Results are sent to Report Portal (`https://reportportal.epam.com`, project `iryna_chorna_personal`) only when the `RP_API_KEY` env variable is set. It activates the `reportportal` Maven profile, which sets `rp.enable=true`.
+- Launches: `target-app-unit-api` (`mvn test`) and `target-app-e2e` (`mvn test -Pe2e`). E2E launches include Selenide steps and a screenshot on failure.
+- Without the key, the tests run locally only. Never write the key to a file or commit it.
+
 ## Results
 
 - If a test fails, show the failing test names and the error. Fix the failure or report it. Do not commit with failing tests.
