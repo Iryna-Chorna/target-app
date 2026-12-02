@@ -1,4 +1,5 @@
 target/
-.idea/
+.idea/*
+!.idea/codeStyles/
 app.log
 target-app.iml
