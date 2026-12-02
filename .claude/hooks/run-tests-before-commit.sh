@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+HOOK_INPUT=$(cat)
+if ! printf '%s' "$HOOK_INPUT" | grep -qE 'git( +-[cC] +[^ ]+)* +commit'; then
+  exit 0
+fi
+
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 2
 
 APP_URL="http://localhost:8080/api/tasks"
@@ -10,14 +15,16 @@ app_is_up() {
   [ "$(curl -s -o /dev/null -w '%{http_code}' "$APP_URL")" = "200" ]
 }
 
+port_listener_pid() {
+  netstat -ano | grep ':8080 ' | grep LISTENING | awk '{print $NF}' | head -n 1
+}
+
 stop_started_app() {
-  local pid
-  pid=$(netstat -ano | grep ':8080 ' | grep LISTENING | awk '{print $NF}' | head -n 1)
-  if [ -n "$pid" ]; then
-    taskkill //F //T //PID "$pid" > /dev/null 2>&1
+  if [ -n "$STARTED_APP_PID" ]; then
+    taskkill //F //T //PID "$STARTED_APP_PID" > /dev/null 2>&1
   fi
-  if [ -n "$APP_PID" ]; then
-    kill "$APP_PID" > /dev/null 2>&1
+  if [ -n "$MVN_PID" ]; then
+    kill "$MVN_PID" > /dev/null 2>&1
   fi
 }
 
@@ -35,31 +42,33 @@ if ! mvn -q test > "$LOG_DIR/unit-api.log" 2>&1; then
   exit 2
 fi
 
-STARTED_APP=false
 if ! app_is_up; then
+  BUSY_PID=$(port_listener_pid)
+  if [ -n "$BUSY_PID" ]; then
+    echo "Commit blocked: E2E tests could not be run because port 8080 is in use by process $BUSY_PID, which does not answer $APP_URL with 200. Ask the user before committing." >&2
+    exit 2
+  fi
   mvn spring-boot:run > "$LOG_DIR/app.log" 2>&1 &
-  APP_PID=$!
-  STARTED_APP=true
+  MVN_PID=$!
   for _ in $(seq 1 180); do
     app_is_up && break
-    if ! kill -0 "$APP_PID" 2> /dev/null; then
+    if ! kill -0 "$MVN_PID" 2> /dev/null; then
       break
     fi
     sleep 1
   done
   if ! app_is_up; then
     echo "Commit blocked: E2E tests could not be run because the app did not start. See $LOG_DIR/app.log. Ask the user before committing." >&2
-    stop_started_app
+    kill "$MVN_PID" > /dev/null 2>&1
     exit 2
   fi
+  STARTED_APP_PID=$(port_listener_pid)
 fi
 
 mvn -q test -Pe2e > "$LOG_DIR/e2e.log" 2>&1
 E2E_STATUS=$?
 
-if [ "$STARTED_APP" = true ]; then
-  stop_started_app
-fi
+stop_started_app
 
 if [ $E2E_STATUS -ne 0 ]; then
   report_failure "E2E tests (mvn test -Pe2e)" "$LOG_DIR/e2e.log"
