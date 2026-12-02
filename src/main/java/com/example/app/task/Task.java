@@ -27,8 +27,19 @@ public class Task {
         this.done = false;
     }
 
-    public Long getId() { return id; }
-    public String getTitle() { return title; }
-    public boolean isDone() { return done; }
-    public void setDone(boolean done) { this.done = done; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public boolean isDone() {
+        return done;
+    }
+
+    public void setDone(boolean done) {
+        this.done = done;
+    }
 }

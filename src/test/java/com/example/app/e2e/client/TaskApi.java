@@ -6,6 +6,7 @@ import com.example.app.e2e.config.TestConfig;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;

@@ -10,7 +10,9 @@ import com.example.app.task.Task;
 import com.example.app.task.TaskNotFoundException;
 import com.example.app.task.TaskRepository;
 import com.example.app.task.TaskService;
+
 import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 
 class TaskServiceTest {
@@ -47,6 +49,6 @@ class TaskServiceTest {
         TaskService service = new TaskService(repo);
 
         assertThatThrownBy(() -> service.updateDone(99L, true))
-            .isInstanceOf(TaskNotFoundException.class);
+                .isInstanceOf(TaskNotFoundException.class);
     }
 }
