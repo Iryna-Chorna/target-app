@@ -46,7 +46,7 @@ async function loadTasks() {
 
 async function addTask(event) {
   event.preventDefault();
-  const title = titleInput.value.trim();
+  const title = titleInput.value;
   if (!title) {
     showError('Please enter a task title.');
     return;
