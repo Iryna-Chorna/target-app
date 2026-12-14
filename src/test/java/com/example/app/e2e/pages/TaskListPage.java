@@ -8,6 +8,7 @@ import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$$;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import com.codeborne.selenide.CollectionCondition;
 import com.codeborne.selenide.Condition;
@@ -68,6 +69,28 @@ public class TaskListPage {
                         + "window.fetch = (url, options) => options && options.method === 'POST'"
                         + " ? Promise.resolve(new Response(null, {status: 500}))"
                         + " : original(url, options);");
+        return this;
+    }
+
+    public TaskListPage trackCreateRequests() {
+        Selenide.executeJavaScript(
+                "window.createRequestCount = 0;"
+                        + "const original = window.fetch;"
+                        + "window.fetch = (url, options) => {"
+                        + " if (options && options.method === 'POST') { window.createRequestCount++; }"
+                        + " return original(url, options);"
+                        + "};");
+        return this;
+    }
+
+    public TaskListPage shouldNotHaveSentCreateRequest() {
+        Long createRequestCount = Selenide.executeJavaScript("return window.createRequestCount;");
+        assertThat(createRequestCount).isZero();
+        return this;
+    }
+
+    public TaskListPage shouldHaveSingleTask(String title) {
+        $$(TASK_TITLE_LOCATOR).filterBy(exactText(title)).shouldHave(CollectionCondition.size(1));
         return this;
     }
 
