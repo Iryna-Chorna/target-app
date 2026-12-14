@@ -3,6 +3,7 @@ const titleInput = document.getElementById('new-task-title');
 const list = document.getElementById('task-list');
 const emptyMessage = document.getElementById('empty-message');
 const errorMessage = document.getElementById('error-message');
+let currentTasks = [];
 
 function showError(message) {
   errorMessage.textContent = message;
@@ -10,6 +11,7 @@ function showError(message) {
 }
 
 function renderTasks(tasks) {
+  currentTasks = tasks;
   list.innerHTML = '';
   emptyMessage.hidden = tasks.length > 0;
 
@@ -46,9 +48,15 @@ async function loadTasks() {
 
 async function addTask(event) {
   event.preventDefault();
-  const title = titleInput.value.trim();
+  const title = titleInput.value;
   if (!title) {
     showError('Please enter a task title.');
+    return;
+  }
+  const normalizedTitle = title.toLowerCase();
+  const isDuplicate = currentTasks.some(task => task.title.trim().toLowerCase() === normalizedTitle);
+  if (isDuplicate) {
+    showError('A task with this title already exists.');
     return;
   }
   showError('');
