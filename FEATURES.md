@@ -7,7 +7,7 @@ Version: v1.0-clean (baseline, before any planted bugs)
 | ID | Feature | Description | Layer(s) |
 |----|---------|-------------|----------|
 | F-01 | View task list | The page loads and shows all tasks, or "No tasks yet." when empty. | E2E, API |
-| F-02 | Create task | Enter a title and click Add. The task appears in the list, unchecked, and the input is cleared. A blank or whitespace-only title is rejected (UI message "Please enter a task title.", API 400). If the request fails, the page shows "Could not add task." | E2E, API, Unit |
+| F-02 | Create task | Enter a title and click Add. The task appears in the list, unchecked, and the input is cleared. A blank or whitespace-only title is rejected (UI message "Please enter a task title.", API 400). A title that matches an existing task (trimmed, case-insensitive) is rejected in the UI with "A task with this title already exists." and no request is sent. If the request fails, the page shows "Could not add task." | E2E, API, Unit |
 | F-03 | Toggle task done | Tick the checkbox to mark a task done (title shown with a strikethrough). Untick it to mark it not done (strikethrough removed). | E2E, API, Unit |
 | F-04 | Delete task | Click Delete. The task is removed from the list. | E2E, API |
 | F-05 | Health check | GET /api/health returns status UP. | API, Unit |
@@ -22,10 +22,12 @@ Version: v1.0-clean (baseline, before any planted bugs)
 <tr><td rowspan="3">F-01 View task list</td><td>Page shows all existing tasks</td><td>E2E</td><td><code>TaskListE2ETest.showsAllExistingTasks</code></td></tr>
 <tr><td>Page shows "No tasks yet." when the list is empty</td><td>E2E</td><td><code>TaskListE2ETest.showsEmptyMessageWhenNoTasks</code></td></tr>
 <tr><td>GET /api/tasks returns an array of tasks</td><td>API</td><td><code>TaskApiTest.createThenListReturnsTask</code> (checks the list contains the created task)</td></tr>
-<tr><td rowspan="7">F-02 Create task</td><td>Valid title: task appears in the list, unchecked</td><td>E2E</td><td><code>CreateTaskE2ETest.addsUncheckedTask</code></td></tr>
+<tr><td rowspan="9">F-02 Create task</td><td>Valid title: task appears in the list, unchecked</td><td>E2E</td><td><code>CreateTaskE2ETest.addsUncheckedTask</code></td></tr>
 <tr><td>Valid title: POST returns 201 with the task, done = false</td><td>API</td><td><code>TaskApiTest.createThenListReturnsTask</code>, <code>TaskServiceTest.createStoresNewTaskAsNotDone</code> (unit)</td></tr>
 <tr><td>Input field is cleared after a successful add</td><td>E2E</td><td><code>CreateTaskE2ETest.clearsInputAfterAdd</code></td></tr>
 <tr><td>Blank or whitespace-only title: UI shows "Please enter a task title." and sends no request</td><td>E2E</td><td><code>CreateTaskE2ETest.rejectsBlankTitle</code></td></tr>
+<tr><td>Duplicate title: UI shows "A task with this title already exists." and sends no request</td><td>E2E</td><td><code>CreateTaskE2ETest.rejectsDuplicateTitle</code></td></tr>
+<tr><td>Duplicate title in a different case: UI shows "A task with this title already exists." and sends no request</td><td>E2E</td><td><code>CreateTaskE2ETest.rejectsDuplicateTitleIgnoringCase</code></td></tr>
 <tr><td>Blank title: POST returns 400</td><td>API</td><td><code>TaskApiTest.createWithBlankTitleReturnsBadRequest</code></td></tr>
 <tr><td>Missing title: POST returns 400</td><td>API</td><td><code>TaskApiTest.createWithMissingTitleReturnsBadRequest</code></td></tr>
 <tr><td>Failed create request: UI shows "Could not add task."</td><td>E2E</td><td><code>CreateTaskE2ETest.showsErrorWhenCreateFails</code> (fault simulated by stubbing <code>fetch</code> in the page)</td></tr>
@@ -51,6 +53,7 @@ Version: v1.0-clean (baseline, before any planted bugs)
 | R-04 | Creating a task returns 201 with the created task in the body. |
 | R-05 | Deleting a task returns 204 with no body. |
 | R-06 | Tasks are kept in an in-memory H2 database. All data is lost on restart. |
+| R-07 | The UI rejects a title that matches an existing task (trimmed, case-insensitive) without sending a request. The API does not enforce this. |
 
 ## 3. REST API
 
@@ -84,7 +87,7 @@ These are not planted bugs. They are the current behavior of the clean app, and 
 
 - **No title length limit in the API.** The database column is the default length (255 characters). A longer title may cause a server error instead of a 400. Confirm the actual behavior with a test.
 - **Titles are not trimmed on the server.** The browser trims input, but a direct API call with `"  Buy milk  "` stores the spaces.
-- **Duplicate titles are allowed.**
+- **Duplicate titles are rejected only in the UI.** The API still accepts them.
 - **No editing of titles.** Only the done state can be changed.
 - **No ordering guarantee.** The list order is whatever the database returns, which is normally insertion order, but it's not specified.
 - **No filtering, pagination, or sorting.**
